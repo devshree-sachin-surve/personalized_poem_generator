@@ -19,6 +19,12 @@ class PoemGenerationResult:
     fallback: bool
     notice: str | None = None
 
+    def __getitem__(self, key: str) -> Any:
+        return getattr(self, key)
+
+    def get(self, key: str, default: Any = None) -> Any:
+        return getattr(self, key, default)
+
 
 class LLMError(Exception):
     def __init__(self, status_code: int, message: str) -> None:
@@ -213,61 +219,4 @@ async def generate_poem(
         f"Character/Persona: {character}\n"
         f"Poem Type: {poem_type}\n"
         f"Figures of Speech: {figures_text}\n"
-        f"Rhyme Scheme: {rhyme_scheme}\n"
-        f"Tone: {tone}\n"
-        f"Feedback: {feedback or 'none'}\n"
-        f"Existing Draft: {existing_poem or 'none'}\n"
-        f"Regeneration Nonce: {nonce if nonce is not None else 'none'}"
-    )
-
-    if api_key:
-        try:
-            title, poem = await asyncio.to_thread(
-                _call_chat_completions_sync,
-                api_key=api_key,
-                base_url=base_url,
-                model=model,
-                system_prompt=system_prompt,
-                user_prompt=user_prompt,
-            )
-            stanzas, words = _count_stanzas_and_words(poem)
-            return PoemGenerationResult(
-                title=title,
-                poem=poem,
-                stanzas=stanzas,
-                word_count=words,
-                engine=model,
-                fallback=False,
-                notice=None,
-            )
-        except LLMError as exc:
-            if exc.status_code not in (401, 403, 404, 429, 500, 502, 503, 504):
-                raise
-            fallback_notice = (
-                f"Generated in offline demo mode ({exc.status_code} fallback); "
-                "verify API key, base URL, and credits for live LLM output."
-            )
-    else:
-        fallback_notice = (
-            "Generated in offline demo mode; add OPENAI_API_KEY for strict syllable tuning."
-        )
-
-    title, poem = _build_mock_poem(
-        character=character,
-        poem_type=poem_type,
-        figures_of_speech=figures_of_speech,
-        rhyme_scheme=rhyme_scheme,
-        tone=tone,
-        feedback=feedback,
-        nonce=nonce,
-    )
-    stanzas, words = _count_stanzas_and_words(poem)
-    return PoemGenerationResult(
-        title=title,
-        poem=poem,
-        stanzas=stanzas,
-        word_count=words,
-        engine="mock-demo-engine",
-        fallback=True,
-        notice=fallback_notice,
-    )
+        f"Rhyme Scheme: {r
