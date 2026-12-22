@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 from dataclasses import dataclass
 import json
 import os
@@ -73,20 +74,21 @@ def _build_mock_poem(
     rhyme_scheme: str = "Free Form",
     tone: str = "reflective",
     feedback: str | None = None,
+    nonce: str | int | None = None,
 ) -> tuple[str, str]:
     subject = _extract_subject(character)
     tone_clean = (tone or "reflective").strip().lower()
-    figures = [f.strip() for f in (figures_of_speech or []) if f and f.strip()]
     title = f"Whispers of {subject}"
 
     poem_type_lower = (poem_type or "").lower()
     if "haiku" in poem_type_lower:
-        lines = [
-            f"Soft {tone_clean} rain falls,",
-            f"{subject} pauses in dusk,",
-            "Shadows breathe like silk.",
-        ]
-        poem = "\n".join(lines)
+        poem = "\n".join(
+            [
+                f"Soft {tone_clean} rain falls,",
+                f"{subject} pauses in dusk,",
+                "Shadows breathe like silk.",
+            ]
+        )
     elif "limerick" in poem_type_lower:
         poem = (
             f"A bold little tale of {subject},\n"
@@ -99,7 +101,7 @@ def _build_mock_poem(
         stanza_1 = (
             f"Along the edge of {tone_clean} light,\n"
             f"{subject} stands like a lantern in mist,\n"
-            f"Each passing hour is a quiet tide,\n"
+            "Each passing hour is a quiet tide,\n"
             "Tracing what memory keeps."
         )
         stanza_2 = (
@@ -113,14 +115,11 @@ def _build_mock_poem(
     if feedback and feedback.strip():
         poem = f"{poem}\n\n(Refined for: {feedback.strip()})"
 
-    if figures:
-        # Keep formatting clean while acknowledging requested stylistic cues in metadata/comments if needed.
-        _ = ", ".join(figures)
-    _ = rhyme_scheme
+    _ = (figures_of_speech, rhyme_scheme, nonce)
     return title, poem
 
 
-def _call_chat_completions(
+def _call_chat_completions_sync(
     *,
     api_key: str,
     base_url: str,
@@ -172,7 +171,6 @@ def _call_chat_completions(
     if not content:
         raise LLMError(502, "Upstream LLM returned an empty response.")
 
-    # Expect either JSON {"title": "...", "poem": "..."} or plain text with first line as title.
     try:
         parsed = json.loads(content)
         if isinstance(parsed, dict) and parsed.get("poem"):
@@ -191,7 +189,7 @@ def _call_chat_completions(
     return title, poem
 
 
-def generate_poem(
+async def generate_poem(
     *,
     character: str,
     poem_type: str,
@@ -200,6 +198,7 @@ def generate_poem(
     tone: str = "reflective",
     feedback: str | None = None,
     existing_poem: str | None = None,
+    nonce: str | int | None = None,
 ) -> PoemGenerationResult:
     api_key = _clean_env("OPENAI_API_KEY")
     base_url = _clean_env("OPENAI_BASE_URL", "https://api.openai.com/v1")
@@ -217,12 +216,14 @@ def generate_poem(
         f"Rhyme Scheme: {rhyme_scheme}\n"
         f"Tone: {tone}\n"
         f"Feedback: {feedback or 'none'}\n"
-        f"Existing Draft: {existing_poem or 'none'}"
+        f"Existing Draft: {existing_poem or 'none'}\n"
+        f"Regeneration Nonce: {nonce if nonce is not None else 'none'}"
     )
 
     if api_key:
         try:
-            title, poem = _call_chat_completions(
+            title, poem = await asyncio.to_thread(
+                _call_chat_completions_sync,
                 api_key=api_key,
                 base_url=base_url,
                 model=model,
@@ -250,3 +251,23 @@ def generate_poem(
         fallback_notice = (
             "Generated in offline demo mode; add OPENAI_API_KEY for strict syllable tuning."
         )
+
+    title, poem = _build_mock_poem(
+        character=character,
+        poem_type=poem_type,
+        figures_of_speech=figures_of_speech,
+        rhyme_scheme=rhyme_scheme,
+        tone=tone,
+        feedback=feedback,
+        nonce=nonce,
+    )
+    stanzas, words = _count_stanzas_and_words(poem)
+    return PoemGenerationResult(
+        title=title,
+        poem=poem,
+        stanzas=stanzas,
+        word_count=words,
+        engine="mock-demo-engine",
+        fallback=True,
+        notice=fallback_notice,
+    )
