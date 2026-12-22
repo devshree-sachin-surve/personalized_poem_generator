@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VerseCraft — Personalized Poem Generator</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">VerseCraft</div>
+    <button id="presetBtn" class="ghost-btn" type="button">Surprise Me Preset</button>
+  </header>
+
+  <main class="layout">
+    <section class="panel form-panel">
+      <h1>Personalize Your Poem</h1>
+      <p class="subtitle">Tailor every verse, rhythm, and figure of speech.</p>
+
+      <form id="poemForm">
+        <label for="character">Character / Persona</label>
+        <input id="character" type="text" required placeholder="e.g., A weary traveler in autumn" />
+
+        <label for="poemType">Poem Type</label>
+        <select id="poemType">
+          <option value="sonnet">Sonnet</option>
+          <option value="haiku">Haiku (5-7-5)</option>
+          <option value="free_verse">Free Verse</option>
+          <option value="limerick">Limerick</option>
+          <option value="ode">Ode</option>
+        </select>
+
+        <label>Figures of Speech</label>
+        <div class="chips" id="figuresGroup">
+          <label class="chip"><input type="checkbox" value="metaphor" checked /> Metaphor</label>
+          <label class="chip"><input type="checkbox" value="simile" checked /> Simile</label>
+          <label class="chip"><input type="checkbox" value="alliteration" /> Alliteration</label>
+          <label class="chip"><input type="checkbox" value="personification" /> Personification</label>
+        </div>
+
+        <label for="rhymeScheme">Rhyme Scheme</label>
+        <select id="rhymeScheme">
+          <option value="ABAB">ABAB</option>
+          <option value="AABB">AABB</option>
+          <option value="ABBA">ABBA</option>
+          <option value="AABBA">AABBA</option>
+          <option value="FREE">Free Form</option>
+        </select>
+
+        <label for="tone">Tone</label>
+        <input id="tone" type="text" value="reflective" placeholder="e.g., hopeful, playful, melancholic" />
+
+        <button id="generateBtn" class="primary-btn" type="submit">Generate Poem</button>
+      </form>
+      <p id="statusMsg" class="status-msg"></p>
+    </section>
+
+    <section class="panel output-panel">
+      <div class="meta-bar" id="metaBar">Ready to generate your first draft</div>
+      <div class="card">
+        <input id="poemTitle" class="title-input" type="text" placeholder="Your Generated Title" />
+        <textarea id="poemText" class="poem-editor" rows="12" placeholder="Your personalized poem will appear here..."></textarea>
+
+        <div id="warningsBox" class="warnings hidden"></div>
+
+        <div class="feedback-row">
+          <input id="regenFeedback" type="text" placeholder="Optional feedback for regenerate (e.g., make ending sharper)" />
+        </div>
+
+        <div class="actions">
+          <button id="saveEditBtn" class="secondary-btn" type="button" disabled>Save Edit (v+1)</button>
+          <button id="regenBtn" class="secondary-btn" type="button" disabled>Regenerate</button>
+          <button id="pdfBtn" class="primary-btn small" type="button" disabled>Save as PDF</button>
+          <button id="txtBtn" class="ghost-btn" type="button" disabled>.txt</button>
+          <button id="mdBtn" class="ghost-btn" type="button" disabled>Copy MD</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
