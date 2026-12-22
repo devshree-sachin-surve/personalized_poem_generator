@@ -167,18 +167,32 @@ def _call_chat_completions_sync(
     except Exception as exc:
         raise LLMError(503, f"Upstream LLM request failed: {exc}") from exc
 
-    data: dict[str, Any] = json.loads(raw)
-    content = (
-        data.get("choices", [{}])[0]
-        .get("message", {})
-        .get("content", "")
-        .strip()
-    )
+    try:
+        data = json.loads(raw)
+    except json.JSONDecodeError as exc:
+        raise LLMError(502, "Upstream LLM returned invalid JSON.") from exc
+
+    if not isinstance(data, dict):
+        raise LLMError(502, "Upstream LLM returned unexpected payload type.")
+
+    choices = data.get("choices") or []
+    if not choices or not isinstance(choices[0], dict):
+        raise LLMError(502, "Upstream LLM returned no choices.")
+
+    message = choices[0].get("message") or {}
+    content = message.get("content")
+    if isinstance(content, list):
+        content = "".join(
+            part.get("text", "") if isinstance(part, dict) else str(part)
+            for part in content
+        )
+    content = (content or "").strip()
     if not content:
         raise LLMError(502, "Upstream LLM returned an empty response.")
 
+    cleaned = re.sub(r"^```(?:json)?\s*|\s*```$", "", content, flags=re.I | re.S).strip()
     try:
-        parsed = json.loads(content)
+        parsed = json.loads(cleaned)
         if isinstance(parsed, dict) and parsed.get("poem"):
             title = str(parsed.get("title") or "Untitled Poem").strip()
             poem = str(parsed["poem"]).strip()
@@ -186,13 +200,17 @@ def _call_chat_completions_sync(
     except json.JSONDecodeError:
         pass
 
-    lines = [line.strip() for line in content.splitlines()]
+    lines = [line.strip() for line in cleaned.splitlines()]
     non_empty = [line for line in lines if line]
     if not non_empty:
         raise LLMError(502, "Upstream LLM response had no poem text.")
-    title = re.sub(r"^#+\s*|\*\*|Title:\s*", "", non_empty[0], flags=re.I).strip() or "Untitled Poem"
+    title = (
+        re.sub(r"^#+\s*|\*\*|Title:\s*", "", non_empty[0], flags=re.I).strip()
+        or "Untitled Poem"
+    )
     poem = "\n".join(lines[1:]).strip() if len(lines) > 1 else non_empty[0]
     return title, poem
+
 
 
 async def generate_poem(
