@@ -1,8 +1,17 @@
-﻿.venv/
-__pycache__/
-*.py[cod]
-.env
-poems.db
-*.sqlite3
-.idea/
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Editor settings
 .vscode/
+.idea/
+
+# Python cache or virtual environments (not required by this project)
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Local environment and secret files
+.env
+.env.*

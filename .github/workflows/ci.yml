@@ -1,0 +1,39 @@
+# Names this workflow in the GitHub Actions tab.
+name: Static website checks
+
+# Runs checks when code is pushed to main or a pull request targets main.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# Lists the jobs GitHub should run.
+jobs:
+  # Checks that the JavaScript file has valid syntax.
+  check:
+    # Uses a hosted Ubuntu computer.
+    runs-on: ubuntu-latest
+
+    # Lists the steps in this job.
+    steps:
+      # Downloads the repository code onto the hosted computer.
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      # Installs Node.js so its built-in syntax checker is available.
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # Checks the JavaScript file for syntax errors.
+      - name: Check JavaScript syntax
+        run: node --check script.js
+
+      # Confirms the main website files exist.
+      - name: Check website files
+        run: |
+          test -f index.html
+          test -f style.css
+          test -f script.js

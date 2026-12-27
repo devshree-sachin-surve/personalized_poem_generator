@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <!-- Defines the character set used by this page. -->
+  <meta charset="UTF-8">
+  <!-- Makes the page fit phones, tablets, and computers. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Gives the browser tab a clear page title. -->
+  <meta name="description" content="Create, edit, save, and share a poem inspired by your own story.">
+  <title>VerseCraft — Your story in poetry</title>
+  <!-- Loads the visual design for this website. -->
+  <link rel="stylesheet" href="style.css">
+  <!-- Loads JavaScript after the HTML has been read. -->
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <!-- The header contains the site name and navigation. -->
+  <header class="topbar">
+    <a class="brand" href="#home" aria-label="VerseCraft home">VerseCraft <span>✦</span></a>
+    <nav aria-label="Main navigation">
+      <a href="#create">Create</a>
+      <a href="#library">My poems</a>
+    </nav>
+    <button class="button button-soft" id="surpriseBtn" type="button">Surprise me ✨</button>
+  </header>
+
+  <!-- The main area contains the introduction, form, poem, and library. -->
+  <main class="page" id="home">
+    <section class="hero">
+      <p class="eyebrow">YOUR WORDS · YOUR WORLD</p>
+      <h1>Turn a little piece<br>of <em>you</em> into poetry.</h1>
+      <p class="hero-copy">Choose a feeling, add a few personal details, and create a poem worth keeping.</p>
+      <a class="button button-primary hero-link" href="#create">Write a poem <span>↓</span></a>
+    </section>
+
+    <section class="workspace" id="create">
+      <!-- This panel collects the details used to create the poem. -->
+      <section class="panel form-panel">
+        <div class="panel-heading">
+          <span class="step-number">01</span>
+          <div><h2>Set the feeling</h2><p>Give your poem a starting point.</p></div>
+        </div>
+
+        <form id="poemForm">
+          <label for="subject">Who or what is the poem about?</label>
+          <input id="subject" name="subject" type="text" maxlength="100" required
+                 placeholder="e.g. a girl chasing her dreams">
+
+          <div class="field-grid">
+            <div>
+              <label for="style">Poem style</label>
+              <select id="style" name="style">
+                <option value="free">Free verse</option>
+                <option value="haiku">Haiku (5–7–5 inspired)</option>
+                <option value="couplets">Rhyming couplets</option>
+                <option value="limerick">Limerick-inspired</option>
+                <option value="ode">Ode</option>
+              </select>
+            </div>
+            <div>
+              <label for="mood">Mood</label>
+              <select id="mood" name="mood">
+                <option value="hopeful">Hopeful</option>
+                <option value="romantic">Romantic</option>
+                <option value="calm">Calm</option>
+                <option value="playful">Playful</option>
+                <option value="reflective">Reflective</option>
+                <option value="melancholic">Melancholic</option>
+              </select>
+            </div>
+          </div>
+
+          <label for="theme">Theme</label>
+          <select id="theme" name="theme">
+            <option value="life">Life & growth</option>
+            <option value="friendship">Friendship</option>
+            <option value="love">Love</option>
+            <option value="birthday">Birthday</option>
+            <option value="dreams">Dreams & ambition</option>
+            <option value="nature">Nature</option>
+            <option value="self">Self-discovery</option>
+            <option value="gratitude">Gratitude</option>
+          </select>
+
+          <label>Choose figures of speech</label>
+          <div class="chips" id="figureChoices">
+            <label class="chip"><input type="checkbox" value="metaphor" checked> Metaphor</label>
+            <label class="chip"><input type="checkbox" value="simile"> Simile</label>
+            <label class="chip"><input type="checkbox" value="personification"> Personification</label>
+            <label class="chip"><input type="checkbox" value="alliteration"> Alliteration</label>
+          </div>
+
+          <label for="keywords">Personal words <span class="muted">(optional)</span></label>
+          <input id="keywords" name="keywords" type="text" maxlength="100"
+                 placeholder="e.g. ocean, courage, midnight">
+
+          <button class="button button-primary full-width" type="submit">Generate my poem <span>✦</span></button>
+          <p class="status" id="status" role="status" aria-live="polite">Your poem will appear in the preview.</p>
+        </form>
+      </section>
+
+      <!-- This panel displays the poem and the tools for editing or sharing it. -->
+      <section class="panel result-panel" aria-label="Poem preview">
+        <div class="panel-heading">
+          <span class="step-number">02</span>
+          <div><h2>Your poem</h2><p>Every draft is a new possibility.</p></div>
+          <span class="draft-badge" id="draftBadge">Waiting for words</span>
+        </div>
+
+        <div class="empty-state" id="emptyState">
+          <span class="sparkle">✧</span>
+          <h3>Your blank page is ready.</h3>
+          <p>Complete the form and press Generate my poem. Your writing will appear here.</p>
+        </div>
+
+        <div id="resultContent" class="hidden">
+          <label class="visually-hidden" for="poemTitle">Edit poem title</label>
+          <input id="poemTitle" class="poem-title" maxlength="100" placeholder="Give your poem a title">
+          <label class="visually-hidden" for="poemBody">Edit poem text</label>
+          <textarea id="poemBody" class="poem-body" rows="14" maxlength="7000"></textarea>
+          <div class="poem-details" id="poemDetails"></div>
+
+          <label for="revisionNote">What should change in the next draft? <span class="muted">(optional)</span></label>
+          <input id="revisionNote" type="text" maxlength="100" placeholder="e.g. make it more peaceful">
+
+          <div class="action-row">
+            <button class="button button-primary" id="saveBtn" type="button">Save changes</button>
+            <button class="button button-soft" id="regenerateBtn" type="button">New version</button>
+            <button class="button button-soft" id="copyBtn" type="button">Copy</button>
+            <button class="button button-soft" id="shareBtn" type="button">Share</button>
+            <button class="button button-soft" id="textBtn" type="button">Download TXT</button>
+            <button class="button button-soft" id="markdownBtn" type="button">Download MD</button>
+            <button class="button button-soft" id="printBtn" type="button">Save as PDF</button>
+          </div>
+
+          <div class="version-area">
+            <h3>Draft history</h3>
+            <ol id="versionList"></ol>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- This section shows poems saved in this browser. -->
+    <section class="library-section" id="library">
+      <div class="library-heading">
+        <div><p class="eyebrow">YOUR PERSONAL COLLECTION</p><h2>My poem library</h2><p class="muted">Saved on this browser, ready whenever inspiration returns.</p></div>
+        <span class="count-badge" id="poemCount">0 poems</span>
+      </div>
+      <div class="library-grid" id="libraryGrid">
+        <div class="library-empty">Your saved poems will appear here.</div>
+      </div>
+      <p class="privacy-note">Your poems are stored only in this browser. They are not uploaded to a server or synced to other devices.</p>
+    </section>
+
+    <footer>VerseCraft <span>✦</span> · Made for the stories only you can tell.</footer>
+  </main>
+
+  <!-- A confirmation dialog for removing a poem from the local library. -->
+  <dialog id="deleteDialog" class="dialog">
+    <h2>Delete this poem?</h2>
+    <p>This removes the poem from this browser's library.</p>
+    <div class="action-row">
+      <button class="button button-soft" id="cancelDeleteBtn" type="button">Keep poem</button>
+      <button class="button button-danger" id="confirmDeleteBtn" type="button">Delete poem</button>
+    </div>
+  </dialog>
+</body>
+</html>
